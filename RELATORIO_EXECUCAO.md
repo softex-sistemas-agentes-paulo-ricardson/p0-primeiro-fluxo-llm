@@ -33,7 +33,7 @@ Issue → branch → commits pequenos com prefixos semânticos → pull request 
 - **Entrada:** mensagem em texto informal, digitada no terminal.
 - **Saída:** a mesma mensagem reescrita em tom formal, mantendo o sentido original.
 - **Por que um LLM é adequado:** trocar palavras por uma tabela de substituição não resolve, porque a formalidade depende do contexto, da gíria, da construção da frase e do sentido; o LLM reescreve a frase inteira preservando o significado.
-- **Relação com a pergunta motriz:** o problema foi escolhido e delimitado por mim a partir de uma necessidade real (ajustar o tom de mensagens do dia a dia), e o fluxo foi construído com autonomia, sem seguir um tutorial passo a passo.
+- **Relação com a pergunta motriz:** o problema foi escolhido e delimitado por mim a partir de uma necessidade real (ajustar o tom de mensagens do dia a dia); a implementação teve apoio de IA, descrito na seção 5.
 - **Teste contra regra fixa:** frases informais como "vc pode me mandar o relatório pra hj?" exigem mudar o vocabulário, a estrutura e o tom ao mesmo tempo. Uma tabela de substituições (ex.: "vc" → "você") troca palavras isoladas, mas não reescreve a frase com o sentido preservado; por isso o LLM é adequado.
 - **Alternativa considerada:** regras fixas (dicionário de substituições, como "vc" → "você"). Resolve só casos isolados e não ajusta estrutura nem tom.
 - **Limite do projeto:** não corrige fatos nem traduz; só ajusta o tom do texto recebido.
@@ -48,7 +48,7 @@ Issue → branch → commits pequenos com prefixos semânticos → pull request 
 ### Decisão 3 — Instrução de sistema fixa, com substituição opcional
 - **Decisão:** a regra da tarefa vai em uma mensagem `system`, separada do texto do usuário. `LLM_INSTRUCAO` no `.env` pode substituí-la; vazia, vale a instrução original.
 - **Alternativas consideradas:** colar a instrução no texto do usuário; editar a constante no código para mudar o comportamento.
-- **Justificativa:** separa a regra do conteúdo e permite testar que ela é enviada. A aplicação cumpre o objetivo central definido pelos enunciados da atividade, mas considerei permitir alterar a instrução do original do sistema caso outra pessoa queira testar outras possibilidades. Essa constante `LLM_INSTRUCAO` é opcional e tem objetivo de trazer outras possibilidades, deixá-la vazia não resultará em erros na aplicação, pois ela passará a usar a CONSTANTE padrão já presente no código.
+- **Justificativa:** separa a regra do conteúdo e permite testar que ela é enviada. A aplicação cumpre o objetivo central definido pelos enunciados da atividade, mas considerei permitir alterar a instrução original do sistema caso outra pessoa queira testar outras possibilidades. Essa constante `LLM_INSTRUCAO` é opcional e tem objetivo de trazer outras possibilidades, deixá-la vazia não resultará em erros na aplicação, pois ela passará a usar a CONSTANTE padrão já presente no código.
 
 ### Decisão 4 — Erros com exceções próprias, mensagem pronta e volta ao prompt
 - **Decisão:** o cliente traduz as falhas em `ErroConfiguracao` ou `ErroLLM`, com mensagem pronta; a CLI exibe e volta ao prompt. Resposta cortada (`finish_reason: length`) é tratada como erro.
