@@ -14,7 +14,7 @@ Projeto desenvolvido durante o **Bloco 0 (Nivelamento) do Programa TrendsIA**.
 - **Entrada:** mensagem informal, digitada no terminal.
 - **Saída:** a mesma mensagem reescrita em tom formal.
 
-**Por que um LLM:** trocar palavras por uma tabela de substituições (por exemplo, "vc" por "você") não resolve, porque a formalidade depende do contexto, da gíria e da estrutura da frase. O LLM reescreve a frase inteira preservando o sentido.
+**Por que um LLM?** trocar palavras por uma tabela de substituições (por exemplo, "vc" por "você") não resolve, porque a formalidade depende do contexto, da gíria e da estrutura da frase. O LLM reescreve a frase inteira preservando o sentido.
 
 ### Exemplos de entrada e saída
 
@@ -47,7 +47,7 @@ p0-primeiro-fluxo-llm/
 
 ## ⚙️ Pré-requisitos
 
-- Python 3.10 ou superior (desenvolvido com Python 3.12).
+- Python 3.10 ou superior (desenvolvido com Python 3.14.8).
 - Git instalado e configurado no terminal.
 - Acesso a um LLM por API compatível com OpenAI (ver "Configuração do LLM").
 
@@ -134,10 +134,10 @@ pip list
 
 Os seguintes pacotes devem constar na listagem:
 
-- `requests`
-- `python-dotenv`
-- `pytest`
-- `requests-mock`
+- `requests 2.34.2`
+- `python-dotenv 1.2.4`
+- `pytest 9.2.0`
+- `requests-mock 1.12.1`
 
 ## 🔑 Configuração do LLM
 
@@ -157,7 +157,7 @@ O programa usa qualquer API compatível com OpenAI (`POST /chat/completions`, co
 | `LLM_TEMPERATURE` | Temperatura de geração (opcional; padrão `0.7`) |
 | `LLM_MAX_TOKENS` | Limite de tokens da resposta (opcional; padrão `1000`) |
 | `LLM_TIMEOUT` | Tempo máximo de espera, em segundos (opcional; padrão `30`) |
-| `LLM_INSTRUCAO` | Elemente opicional, caso queira dar outra instrução ao sistema. Por padrão (constante vazia) o sistema aplica o objetivo central do sistema |
+| `LLM_INSTRUCAO` | **Opcional.** Não preencha para usar a aplicação normalmente (ver "Opcional: mudar o comportamento") |
 
 As variáveis marcadas como opcionais podem ficar vazias ou ser removidas: nesse caso, o programa usa o valor padrão.
 
@@ -192,6 +192,67 @@ LLM_TIMEOUT=120
 Modelos que raciocinam antes de responder gastam parte do limite de tokens nesse raciocínio. Se a resposta vier cortada, aumente `LLM_MAX_TOKENS` (por exemplo, para `2000`).
 
 Os testes simulados (mock) não exigem chave nem acesso à rede; só a execução real do programa exige o `.env` preenchido.
+
+## 🔐 Usando o Gemini (Google)
+
+O projeto foi desenvolvido com a API do Gemini. Se for usar outro provedor, pule esta seção.
+
+### 1. Obter a chave
+
+1. Acesse o [Google AI Studio](https://aistudio.google.com/apikey) com a sua conta Google e aceite os termos, se for solicitado.
+2. Clique em **Create API key**.
+3. Copie a chave e guarde-a somente no seu arquivo `.env`.
+
+A cobrança, os limites gratuitos e os tipos de chave mudam com o tempo: confira a [documentação das chaves](https://aistudio.google.com/docs/api-key) antes de usar.
+
+> A chave é um segredo. Não a coloque no código, no `.env.example`, em capturas de tela ou em vídeos. Se ela vazar, apague-a no AI Studio e crie outra.
+
+### 2. Configurar o `.env`
+
+```dotenv
+LLM_API_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_API_PATH=/chat/completions
+LLM_API_KEY=<sua chave>
+LLM_MODEL_NAME=gemini-3.5-flash
+```
+
+A URL acima é a do modo compatível com OpenAI, que é o formato que este programa entende.
+
+### 3. Consultar os modelos disponíveis
+
+Com o `.env` preenchido e o ambiente virtual ativado, na raiz do projeto:
+
+```bash
+python -c "import os,requests; from dotenv import load_dotenv; load_dotenv('.env'); r=requests.get('https://generativelanguage.googleapis.com/v1beta/openai/models', headers={'Authorization':'Bearer '+os.environ['LLM_API_KEY']}, timeout=30); r.raise_for_status(); print(*[m['id'] for m in r.json()['data']], sep=chr(10))"
+```
+
+O comando lê a chave do `.env`, sem que você precise digitá-la no terminal, e lista um nome de modelo por linha. Copie o nome desejado para `LLM_MODEL_NAME` (se vier com o prefixo `models/`, use o que vem depois dele).
+
+A lista inclui modelos que não servem para esta aplicação (imagem, áudio, *embeddings*); escolha um de geração de texto. Modelos são descontinuados com o tempo: se aparecer o erro 404, consulte a lista de novo. Veja também a [página de modelos](https://aistudio.google.com/docs/models).
+
+## 🧩 Opcional: mudar o comportamento (`LLM_INSTRUCAO`)
+
+> **Você não precisa disto para usar a aplicação.** Deixe `LLM_INSTRUCAO` vazia, ou remova a linha, e o programa faz o que se propõe: reescrever a sua mensagem em tom formal e profissional.
+
+Esta variável é para quem quer **experimentar** outros usos. Ela **substitui por completo** a instrução padrão enviada ao modelo; não é somada a ela.
+
+Instrução padrão (usada quando a variável está vazia):
+
+> Você reescreve mensagens em tom formal e profissional, em português do Brasil. Não acrescente nem remova informações e preserve o sentido original. Responda apenas com o texto reescrito, sem comentários, aspas ou explicações.
+
+Exemplo no `.env`, em uma única linha e entre aspas:
+
+```dotenv
+LLM_INSTRUCAO="Você reescreve mensagens em tom cordial e descontraído. Responda apenas com o texto reescrito."
+```
+
+Para voltar ao comportamento original, deixe a variável vazia:
+
+```dotenv
+LLM_INSTRUCAO=
+```
+
+**Atenção:** com uma instrução própria, o resultado é por sua conta. O que este README descreve (tom formal, sentido preservado, só o texto reescrito) refere-se à instrução padrão.
 
 ## Erros de configuração
 
