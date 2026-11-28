@@ -16,6 +16,10 @@ Projeto desenvolvido durante o **Bloco 0 (Nivelamento) do Programa TrendsIA**.
 
 **Por que um LLM?** trocar palavras por uma tabela de substituições (por exemplo, "vc" por "você") não resolve, porque a formalidade depende do contexto, da gíria e da estrutura da frase. O LLM reescreve a frase inteira preservando o sentido.
 
+### Caso de uso
+
+![Diagrama de caso de uso: a pessoa digita uma mensagem informal no terminal e recebe a versão formal, reescrita por um LLM](p0-caso-de-uso-basico.png)
+
 ### Exemplos de entrada e saída
 
 | Entrada | Saída |
@@ -30,19 +34,26 @@ A saída do LLM varia entre execuções; os exemplos acima são de execuções r
 
 ```text
 p0-primeiro-fluxo-llm/
-├── .venv/               # Ambiente virtual isolado (não versionado)
+├── .venv/                    # Ambiente virtual isolado (não versionado)
+├── logs/                     # Registros de execução (criada ao rodar; não versionada)
 ├── src/
-│   ├── app.py           # Interface de linha de comando (captura a entrada e exibe a resposta)
-│   └── client.py        # Cliente HTTP isolado (configuração e chamada à API do LLM)
+│   ├── __init__.py           # Marca a pasta como pacote Python
+│   ├── app.py                # Interface de linha de comando (captura a entrada e exibe a resposta)
+│   ├── client.py             # Cliente HTTP isolado (configuração e chamada à API do LLM)
+│   └── registro.py           # Configuração do registro de execução (log)
 ├── tests/
 │   ├── test_app.py           # Testes offline da CLI (entrada vazia)
 │   ├── test_client.py        # Testes offline do cliente HTTP, com mock da API
 │   ├── test_configuracao.py  # Testes offline de leitura e validação da configuração
-│   └── test_erros.py         # Testes offline do tratamento de erros da chamada
-├── .env.example         # Modelo de configuração, sem credenciais reais
-├── .gitignore           # Arquivos e pastas fora do controle de versão
-├── requirements.txt     # Dependências do projeto
-└── README.md            # Este guia
+│   ├── test_erros.py         # Testes offline do tratamento de erros da chamada
+│   └── test_registro.py      # Testes offline do registro de execução
+├── .env.example              # Modelo de configuração, sem credenciais reais
+├── .gitignore                # Arquivos e pastas fora do controle de versão
+├── LICENSE                   # Licença do projeto
+├── p0-caso-de-uso-basico.png # Diagrama de caso de uso
+├── README.md                 # Este guia
+├── RELATORIO_EXECUCAO.md     # Decisões, testes, falhas e uso de IA
+└── requirements.txt          # Dependências do projeto
 ```
 
 ## ⚙️ Pré-requisitos
@@ -304,7 +315,14 @@ Cada execução é registrada em `logs/app.log`: horário, modelo, duração e f
 python -m pytest
 ```
 
-Os testes rodam offline, com `requests-mock`, e não gastam requisições da API. Os cenários de erro (credencial ausente ou inválida, timeout, falha de conexão, indisponibilidade e resposta vazia, cortada ou inesperada) são **simulados** em `tests/test_erros.py`. A entrada vazia é testada em `tests/test_app.py`, também sem chamada real. A execução normal do programa, com o `.env` preenchido, é a única parte **real**, feita contra o LLM.
+Os testes rodam offline, com `requests-mock`, e não gastam requisições da API. Os cenários de erro (credencial ausente ou inválida, timeout, falha de conexão, indisponibilidade e resposta vazia, cortada ou inesperada) são **simulados** em `tests/test_erros.py`. A entrada vazia é testada em `tests/test_app.py`, também sem chamada real. O registro de execução é testado em `tests/test_registro.py`. A execução normal do programa, com o `.env` preenchido, é a única parte **real**, feita contra o LLM.
+
+## 🚧 Limites do projeto
+
+- Só reescreve o tom: não traduz, não confere fatos e não responde perguntas.
+- Uma mensagem por vez, sem histórico de conversa.
+- Uso local pelo terminal, sem interface gráfica ou web.
+- Um único LLM por execução, em API compatível com OpenAI.
 
 ## ⚠️ Limitações conhecidas
 
@@ -313,3 +331,7 @@ Os testes rodam offline, com `requests-mock`, e não gastam requisições da API
 - A saída do LLM varia entre execuções.
 - Em casos raros, a resposta pode vir cortada se o limite de tokens for apertado (ver `LLM_MAX_TOKENS`).
 - O cliente entende o formato de resposta compatível com OpenAI; a interface nativa do Ollama (`/api/chat`) não é suportada.
+
+## 🎥 Vídeo de demonstração
+
+[Assistir no YouTube](LINK-DO-VIDEO)
