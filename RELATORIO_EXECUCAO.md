@@ -43,7 +43,7 @@ Issue → branch → commits pequenos com prefixos semânticos → pull request 
 - **Decisão:** URL base, caminho, chave, modelo, temperatura, `max_tokens` e timeout vêm do `.env` (`override=True`). URL base e caminho ficam separados (ideia minha, inspirada em IDEs de agentes de IA, porque o final da URL varia entre provedores); a chave é opcional, para servidores sem autenticação. Variável vazia conta como ausente, e valores inválidos geram `ErroConfiguracao` com o nome da variável.
 - **Alternativas consideradas:** valores fixos no código; URL completa em uma variável; deixar o `requests` falhar sem validar.
 - **Justificativa:** o modelo mudou durante o desenvolvimento e a troca não exigiu alterar o código. A validação acontece perto da causa e a mensagem diz o que corrigir (Falhas 9 e 10).
-- **Provedor usado:** Gemini, `gemini-3.5-flash`, pela API compatível com OpenAI. Antes, `gemini-2.5-flash` retornou 404 e `gemini-3.8-flash` retornava 503 com frequência. _Acrescentar o motivo de usar o Gemini e não o LLM institucional._
+- **Provedor usado:** Gemini, `gemini-3.5-flash`, pela API compatível com OpenAI. Antes, `gemini-2.5-flash` retornou 404 e `gemini-3.8-flash` retornava 503 com frequência. Escolhi o Gemini porque ele oferece modelos de uso gratuito e a chave da API é fácil de obter: basta ter uma conta Google.
 - **Limitação:** o formato do pedido e da resposta precisa ser o compatível com OpenAI.
 
 ### Decisão 3 — Instrução de sistema fixa, com substituição opcional
@@ -71,7 +71,7 @@ Issue → branch → commits pequenos com prefixos semânticos → pull request 
 | Qual será a saída | A mesma mensagem em tom formal, com o sentido preservado | Resultado útil e fácil de verificar |
 | Por que um LLM é adequado | Formalidade depende de contexto, gíria e estrutura da frase | Ver "Teste contra regra fixa" na Decisão 1 |
 | Interface de acesso ao LLM | API REST compatível com OpenAI: `POST` em `LLM_API_BASE_URL` + `LLM_API_PATH` (padrão `/chat/completions`) com `requests`; autenticação `Bearer` só quando há chave | Segue o padrão do material de apoio; troca de provedor exige só mudar o `.env` (Decisão 2) |
-| Parâmetros configurados | `LLM_MODEL_NAME`, `LLM_TEMPERATURE` (padrão 0.7), `LLM_MAX_TOKENS` (padrão 1000; 2000 no `.env.example`), `LLM_TIMEOUT` (30 s) e `LLM_INSTRUCAO` (opcional) | Limite alto porque o modelo gasta tokens no raciocínio (Falha 5). _Justificar a temperatura usada (reescrita pede saída estável)._ |
+| Parâmetros configurados | `LLM_MODEL_NAME`, `LLM_TEMPERATURE` (padrão 0.7), `LLM_MAX_TOKENS` (padrão 1000; 2000 no `.env.example`), `LLM_TIMEOUT` (30 s) e `LLM_INSTRUCAO` (opcional) | Limite alto porque o modelo gasta tokens no raciocínio (Falha 5). Usei a temperatura 0.7, o valor padrão da aplicação, porque ela não depende de que o resultado seja sempre idêntico. |
 | Como o código será organizado | `src/app.py` (CLI), `src/client.py` (cliente), `src/registro.py` (log), `tests/` e `.env` | Cada parte tem uma responsabilidade |
 | Erros com tratamento específico | Entrada vazia, configuração inválida, 401, 403, 404, 429, 5xx, timeout, SSL, conexão, resposta vazia, cortada ou inesperada | Situações previsíveis do enunciado e falhas observadas nos testes |
 | Casos usados nos testes | Reais: texto informal, gíria, texto longo e texto já formal. Simulados: entrada vazia, configuração inválida, erros HTTP e de rede, respostas inválidas e o conteúdo do log | Cobrem sucesso e falha |
@@ -157,7 +157,7 @@ Execução de ponta a ponta, com a instrução de sistema fixa já implementada.
 | Encerrar | `sair` / `SAIR` | Programa encerra | Encerra |
 | Entrada vazia | Enter sem texto | Envio impedido, orientação ao usuário | Orientação exibida e LLM não chamado (teste simulado, `tests/test_app.py`) |
 | Credencial ausente / inválida | Teste simulado com 401 (`tests/test_erros.py`) | Mensagem sem expor dados, volta ao prompt | Mensagem "A chave de API está ausente ou foi recusada (401)…", sem a chave |
-| Erro da chamada na CLI | Servidor devolvendo 503 | Mensagem curta, sem traceback, volta ao prompt | _A conferir (execução manual com `.env` de teste)_ |
+| Erro da chamada na CLI | Execução real com `LLM_MODEL_NAME` inexistente | Mensagem curta, sem traceback, volta ao prompt | "Modelo ou endereço não encontrado (404). Confira LLM_MODEL_NAME, LLM_API_BASE_URL e LLM_API_PATH.", sem traceback, e voltou ao prompt |
 
 ## 4. Falhas e limitações
 
@@ -259,6 +259,8 @@ Execução de ponta a ponta, com a instrução de sistema fixa já implementada.
 
 ## 5. Uso de IA no desenvolvimento
 
+Usei a IA para me apoiar em decisões, nas tarefas, no código e na documentação. Como tenho dificuldade e tudo era novo para mim, esse apoio foi muito importante neste primeiro momento. Mesmo assim, continuei participando das decisões importantes e buscando aprender coisas novas.
+
 | Ferramenta | Tarefa delegada | Resultado aproveitado | Correções ou alterações | Forma de verificação |
 |---|---|---|---|---|
 | Claude (Claude Code) | Leitura da documentação do projeto e orientação sobre fluxo de Git/PR | Fluxo issue → branch → PR → `dev` → `main` e uso de tags | _A preencher_ | Conferido com o enunciado e o material de apoio |
@@ -266,12 +268,12 @@ Execução de ponta a ponta, com a instrução de sistema fixa já implementada.
 | Claude (Claude Code) | Organização das tarefas a serem implementadas: divisão do trabalho em issues, definição do escopo de cada nível (Básico, Intermediário, Avançado) e rascunho da issue do fluxo funcional, com tarefas e critérios de aceitação | Divisão em issues e checklist de tarefas, adaptados ao problema escolhido | _A preencher (ajustes feitos por mim)_ | Conferido com o enunciado e o material de apoio |
 | Claude (Claude Code) | Orientação passo a passo para implementar o `client.py` (configuração do `.env`, `POST`, instrução de sistema) e discussão da compatibilidade com outros provedores (Ollama, institucional) | Estrutura do cliente, testes com mock e ajustes de configuração (caminho configurável, chave opcional e timeout configurável) | Digitei e testei o código por conta própria; a ideia da variável `LLM_API_PATH` foi minha; ajustei nomes e testes ao projeto. _Conferir e ajustar esta coluna com o que de fato foi alterado._ | `python -m pytest` e testes reais contra a API |
 | Claude (Claude Code) | Script local de teste manual da API | Diagnóstico de 404, 503, timeout e resposta vazia | Ajuste de URL, modelo e `max_tokens` | Execução real contra a API |
-| Claude (Claude Code) | Orientação passo a passo, com o código proposto, para erros da chamada, organização do código, instrução configurável e logs (issues #8, #9, #16 e #18) | Código e testes propostos, digitados por mim | _A preencher_ | `python -m pytest` e execução da CLI |
-| Claude (Claude Code) | Edições diretas, a meu pedido: README (erros, Gemini, `LLM_INSTRUCAO`), ajustes de estilo no código e este relatório | Textos e ajustes incorporados | _A preencher_ | Revisão do diff e `python -m pytest` |
+| Claude (Claude Code) | Orientação passo a passo, com o código proposto, para erros da chamada, organização do código, instrução configurável e logs (issues #8, #9, #16 e #18) | Código e testes propostos, digitados por mim | Pedi uma versão mais simples quando os testes e os logs ficaram complexos | `python -m pytest` e execução da CLI |
+| Claude (Claude Code) | Edições diretas, a meu pedido: README (erros, Gemini, `LLM_INSTRUCAO`), ajustes de estilo no código e este relatório | Textos e ajustes incorporados | Pedi uma seção própria deixando claro que a `LLM_INSTRUCAO` é opcional e os comandos do README em blocos separados | Revisão do diff e `python -m pytest` |
 | Claude (Claude Code) | Manual de estudo para reconstruir o projeto (não faz parte da entrega) | Material de estudo | _A preencher_ | _A preencher_ |
 
 ## 6. Reflexão final
 
-- **Principal aprendizado:** _A preencher._
-- **Competência mais desenvolvida:** _A preencher._
-- **Aspecto que ainda precisa ser aprimorado:** _A preencher._
+- **Principal aprendizado:** percebi que uma aplicação simples como esta pode ter várias utilidades quando integrada a outros sistemas. Também aprendi muito sobre Python, linguagem em que eu tinha bastante dificuldade, principalmente na integração com APIs de modelos de IA.
+- **Competência mais desenvolvida:** sem dúvida, o pensamento crítico e a compreensão da arquitetura da aplicação: entender como as coisas funcionam.
+- **Aspecto que ainda precisa ser aprimorado:** permitir que a aplicação se integre melhor a outros modelos, que usam estruturas diferentes, e, no código, melhorar a separação de responsabilidades.
