@@ -19,7 +19,8 @@
 - Registro de execução (issue #18): `logs/app.log`, sem chave, mensagem ou resposta.
 - Reprodutibilidade (issue #20): versões das dependências fixadas, Python 3.14.8 documentado e instruções do Gemini no README.
 - Testes offline: `python -m pytest`, 42 testes.
-- Validação em ambiente limpo da versão final: _A preencher depois de fazer (o que foi testado, o que apareceu e a correção)._
+- Validação em ambiente limpo da versão final (2026-11-28, Linux, Python 3.14.8): clone da branch em uma pasta nova, `.venv` nova e apenas o README. `pip install -r requirements.txt` instalou as versões fixadas; `python -m pytest`: 42 passaram; a listagem de modelos do Gemini funcionou e inclui `gemini-3.5-flash`; a CLI respondeu a uma mensagem real e encerrou com `sair`.
+  - **O que a validação revelou:** os comandos de ativação da `.venv` ficavam juntos em um mesmo bloco, e copiar o bloco inteiro pode causar erro. **Correção:** o README passou a ter um comando por bloco.
 
 ### Como o trabalho foi organizado
 Issue → branch → commits pequenos com prefixos semânticos → pull request para a `dev` (merge commit) → ao fim de cada nível, pull request da `dev` para a `main` e tag. Assim a `main` só recebe níveis concluídos e os commits pequenos ficam como evidência da construção.
@@ -139,6 +140,15 @@ Execução de ponta a ponta, com a instrução de sistema fixa já implementada.
 | Instrução enviada | Configuração com instrução de teste | Instrução vai na mensagem `system` | Passou |
 | Log sem dados sensíveis | Chamada com chave, mensagem e resposta fictícias | Nenhuma das três no registro | Passou |
 | Log em arquivo | Pasta temporária | Arquivo criado com a linha | Passou |
+
+### Validação em ambiente limpo (execução real — 2026-11-28)
+
+| Teste | Entrada ou situação | Resultado esperado | Resultado obtido |
+|---|---|---|---|
+| Instalação limpa | `.venv` nova e `requirements.txt` | Instala sem erro | Instalou |
+| Testes | `python -m pytest` | Todos passam | 42 passaram |
+| Modelos disponíveis | Comando de listagem do README | Lista de modelos | Listou, incluindo `gemini-3.5-flash` |
+| Entrada válida | `Pode me mandar o relatório que você vai mandar amanhâ` | Versão formal | "Poderia, por gentileza, me enviar o relatório que será encaminhado amanhã?" |
 
 ### Testes do programa (CLI)
 

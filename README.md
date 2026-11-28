@@ -70,6 +70,9 @@ Para configurar o ambiente de desenvolvimento local em uma nova máquina, siga o
 
 ```bash
 git clone https://github.com/softex-sistemas-agentes-paulo-ricardson/p0-primeiro-fluxo-llm.git
+```
+
+```bash
 cd p0-primeiro-fluxo-llm
 ```
 
@@ -81,6 +84,9 @@ cd p0-primeiro-fluxo-llm
 
   ```powershell
   python -m venv .venv
+  ```
+
+  ```powershell
   (Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; .venv\Scripts\Activate.ps1
   ```
 
@@ -88,6 +94,9 @@ cd p0-primeiro-fluxo-llm
 
   ```bat
   python -m venv .venv
+  ```
+
+  ```bat
   .venv\Scripts\activate.bat
   ```
 
@@ -95,10 +104,13 @@ cd p0-primeiro-fluxo-llm
 
   ```bash
   python3 -m venv .venv
+  ```
+
+  ```bash
   source .venv/bin/activate
   ```
 
-  São **dois comandos separados**: execute um por vez, cada um na sua linha. Colar os dois na mesma linha faz o `venv` falhar com `Unable to create directory '.../.venv/bin/activate'`. Para rodar os dois de uma vez, encadeie com `&&`:
+  São **dois comandos separados**: copie e execute **um bloco de cada vez**. Colar os dois na mesma linha faz o `venv` falhar com `Unable to create directory '.../.venv/bin/activate'`. Para rodar os dois de uma vez, encadeie com `&&`:
 
   ```bash
   python3 -m venv .venv && source .venv/bin/activate
@@ -108,6 +120,9 @@ cd p0-primeiro-fluxo-llm
 
   ```bash
   sudo apt update
+  ```
+
+  ```bash
   sudo apt install python3-venv
   ```
 
@@ -121,7 +136,13 @@ cd p0-primeiro-fluxo-llm
 
   ```bash
   rm -rf .venv
+  ```
+
+  ```bash
   python3 -m venv .venv
+  ```
+
+  ```bash
   source .venv/bin/activate
   ```
 
@@ -237,7 +258,7 @@ Com o `.env` preenchido e o ambiente virtual ativado, na raiz do projeto:
 python -c "import os,requests; from dotenv import load_dotenv; load_dotenv('.env'); r=requests.get('https://generativelanguage.googleapis.com/v1beta/openai/models', headers={'Authorization':'Bearer '+os.environ['LLM_API_KEY']}, timeout=30); r.raise_for_status(); print(*[m['id'] for m in r.json()['data']], sep=chr(10))"
 ```
 
-O comando lê a chave do `.env`, sem que você precise digitá-la no terminal, e lista um nome de modelo por linha. Copie o nome desejado para `LLM_MODEL_NAME` (se vier com o prefixo `models/`, use o que vem depois dele).
+O comando lê a chave do `.env`, sem que você precise digitá-la no terminal, e lista um nome de modelo por linha. Copie o nome desejado para `LLM_MODEL_NAME` (a lista mostra os nomes com o prefixo `models/`; use o que vem depois dele, por exemplo `gemini-3.5-flash`).
 
 A lista inclui modelos que não servem para esta aplicação (imagem, áudio, *embeddings*); escolha um de geração de texto. Modelos são descontinuados com o tempo: se aparecer o erro 404, consulte a lista de novo. Veja também a [página de modelos](https://aistudio.google.com/docs/models).
 
