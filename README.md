@@ -355,4 +355,4 @@ Os testes rodam offline, com `requests-mock`, e não gastam requisições da API
 
 ## 🎥 Vídeo de demonstração
 
-[Assistir no YouTube](LINK-DO-VIDEO)
+[Assistir no YouTube](https://youtu.be/62Cnnr2ViT8)
