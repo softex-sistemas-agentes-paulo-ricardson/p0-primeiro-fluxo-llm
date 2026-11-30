@@ -14,7 +14,11 @@ Projeto desenvolvido durante o **Bloco 0 (Nivelamento) do Programa TrendsIA**.
 - **Entrada:** mensagem informal, digitada no terminal.
 - **Saída:** a mesma mensagem reescrita em tom formal.
 
-**Por que um LLM:** trocar palavras por uma tabela de substituições (por exemplo, "vc" por "você") não resolve, porque a formalidade depende do contexto, da gíria e da estrutura da frase. O LLM reescreve a frase inteira preservando o sentido.
+**Por que um LLM?** trocar palavras por uma tabela de substituições (por exemplo, "vc" por "você") não resolve, porque a formalidade depende do contexto, da gíria e da estrutura da frase. O LLM reescreve a frase inteira preservando o sentido.
+
+### Caso de uso
+
+![Diagrama de caso de uso: a pessoa digita uma mensagem informal no terminal e recebe a versão formal, reescrita por um LLM](p0-caso-de-uso-basico.png)
 
 ### Exemplos de entrada e saída
 
@@ -30,24 +34,31 @@ A saída do LLM varia entre execuções; os exemplos acima são de execuções r
 
 ```text
 p0-primeiro-fluxo-llm/
-├── .venv/               # Ambiente virtual isolado (não versionado)
+├── .venv/                    # Ambiente virtual isolado (não versionado)
+├── logs/                     # Registros de execução (criada ao rodar; não versionada)
 ├── src/
-│   ├── app.py           # Interface de linha de comando (captura a entrada e exibe a resposta)
-│   └── client.py        # Cliente HTTP isolado (configuração e chamada à API do LLM)
+│   ├── __init__.py           # Marca a pasta como pacote Python
+│   ├── app.py                # Interface de linha de comando (captura a entrada e exibe a resposta)
+│   ├── client.py             # Cliente HTTP isolado (configuração e chamada à API do LLM)
+│   └── registro.py           # Configuração do registro de execução (log)
 ├── tests/
 │   ├── test_app.py           # Testes offline da CLI (entrada vazia)
 │   ├── test_client.py        # Testes offline do cliente HTTP, com mock da API
 │   ├── test_configuracao.py  # Testes offline de leitura e validação da configuração
-│   └── test_erros.py         # Testes offline do tratamento de erros da chamada
-├── .env.example         # Modelo de configuração, sem credenciais reais
-├── .gitignore           # Arquivos e pastas fora do controle de versão
-├── requirements.txt     # Dependências do projeto
-└── README.md            # Este guia
+│   ├── test_erros.py         # Testes offline do tratamento de erros da chamada
+│   └── test_registro.py      # Testes offline do registro de execução
+├── .env.example              # Modelo de configuração, sem credenciais reais
+├── .gitignore                # Arquivos e pastas fora do controle de versão
+├── LICENSE                   # Licença do projeto
+├── p0-caso-de-uso-basico.png # Diagrama de caso de uso
+├── README.md                 # Este guia
+├── RELATORIO_EXECUCAO.md     # Decisões, testes, falhas e uso de IA
+└── requirements.txt          # Dependências do projeto
 ```
 
 ## ⚙️ Pré-requisitos
 
-- Python 3.10 ou superior (desenvolvido com Python 3.12).
+- Python 3.10 ou superior (desenvolvido com Python 3.14.8).
 - Git instalado e configurado no terminal.
 - Acesso a um LLM por API compatível com OpenAI (ver "Configuração do LLM").
 
@@ -59,6 +70,9 @@ Para configurar o ambiente de desenvolvimento local em uma nova máquina, siga o
 
 ```bash
 git clone https://github.com/softex-sistemas-agentes-paulo-ricardson/p0-primeiro-fluxo-llm.git
+```
+
+```bash
 cd p0-primeiro-fluxo-llm
 ```
 
@@ -70,6 +84,9 @@ cd p0-primeiro-fluxo-llm
 
   ```powershell
   python -m venv .venv
+  ```
+
+  ```powershell
   (Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; .venv\Scripts\Activate.ps1
   ```
 
@@ -77,6 +94,9 @@ cd p0-primeiro-fluxo-llm
 
   ```bat
   python -m venv .venv
+  ```
+
+  ```bat
   .venv\Scripts\activate.bat
   ```
 
@@ -84,10 +104,13 @@ cd p0-primeiro-fluxo-llm
 
   ```bash
   python3 -m venv .venv
+  ```
+
+  ```bash
   source .venv/bin/activate
   ```
 
-  São **dois comandos separados**: execute um por vez, cada um na sua linha. Colar os dois na mesma linha faz o `venv` falhar com `Unable to create directory '.../.venv/bin/activate'`. Para rodar os dois de uma vez, encadeie com `&&`:
+  São **dois comandos separados**: copie e execute **um bloco de cada vez**. Colar os dois na mesma linha faz o `venv` falhar com `Unable to create directory '.../.venv/bin/activate'`. Para rodar os dois de uma vez, encadeie com `&&`:
 
   ```bash
   python3 -m venv .venv && source .venv/bin/activate
@@ -97,6 +120,9 @@ cd p0-primeiro-fluxo-llm
 
   ```bash
   sudo apt update
+  ```
+
+  ```bash
   sudo apt install python3-venv
   ```
 
@@ -110,7 +136,13 @@ cd p0-primeiro-fluxo-llm
 
   ```bash
   rm -rf .venv
+  ```
+
+  ```bash
   python3 -m venv .venv
+  ```
+
+  ```bash
   source .venv/bin/activate
   ```
 
@@ -134,10 +166,10 @@ pip list
 
 Os seguintes pacotes devem constar na listagem:
 
-- `requests`
-- `python-dotenv`
-- `pytest`
-- `requests-mock`
+- `requests 2.34.2`
+- `python-dotenv 1.2.4`
+- `pytest 9.2.0`
+- `requests-mock 1.12.1`
 
 ## 🔑 Configuração do LLM
 
@@ -157,7 +189,7 @@ O programa usa qualquer API compatível com OpenAI (`POST /chat/completions`, co
 | `LLM_TEMPERATURE` | Temperatura de geração (opcional; padrão `0.7`) |
 | `LLM_MAX_TOKENS` | Limite de tokens da resposta (opcional; padrão `1000`) |
 | `LLM_TIMEOUT` | Tempo máximo de espera, em segundos (opcional; padrão `30`) |
-| `LLM_INSTRUCAO` | Elemente opicional, caso queira dar outra instrução ao sistema. Por padrão (constante vazia) o sistema aplica o objetivo central do sistema |
+| `LLM_INSTRUCAO` | **Opcional.** Não preencha para usar a aplicação normalmente (ver "Opcional: mudar o comportamento") |
 
 As variáveis marcadas como opcionais podem ficar vazias ou ser removidas: nesse caso, o programa usa o valor padrão.
 
@@ -192,6 +224,67 @@ LLM_TIMEOUT=120
 Modelos que raciocinam antes de responder gastam parte do limite de tokens nesse raciocínio. Se a resposta vier cortada, aumente `LLM_MAX_TOKENS` (por exemplo, para `2000`).
 
 Os testes simulados (mock) não exigem chave nem acesso à rede; só a execução real do programa exige o `.env` preenchido.
+
+## 🔐 Usando o Gemini (Google)
+
+O projeto foi desenvolvido com a API do Gemini. Se for usar outro provedor, pule esta seção.
+
+### 1. Obter a chave
+
+1. Acesse o [Google AI Studio](https://aistudio.google.com/apikey) com a sua conta Google e aceite os termos, se for solicitado.
+2. Clique em **Create API key**.
+3. Copie a chave e guarde-a somente no seu arquivo `.env`.
+
+A cobrança, os limites gratuitos e os tipos de chave mudam com o tempo: confira a [documentação das chaves](https://aistudio.google.com/docs/api-key) antes de usar.
+
+> A chave é um segredo. Não a coloque no código, no `.env.example`, em capturas de tela ou em vídeos. Se ela vazar, apague-a no AI Studio e crie outra.
+
+### 2. Configurar o `.env`
+
+```dotenv
+LLM_API_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
+LLM_API_PATH=/chat/completions
+LLM_API_KEY=<sua chave>
+LLM_MODEL_NAME=gemini-3.5-flash
+```
+
+A URL acima é a do modo compatível com OpenAI, que é o formato que este programa entende.
+
+### 3. Consultar os modelos disponíveis
+
+Com o `.env` preenchido e o ambiente virtual ativado, na raiz do projeto:
+
+```bash
+python -c "import os,requests; from dotenv import load_dotenv; load_dotenv('.env'); r=requests.get('https://generativelanguage.googleapis.com/v1beta/openai/models', headers={'Authorization':'Bearer '+os.environ['LLM_API_KEY']}, timeout=30); r.raise_for_status(); print(*[m['id'] for m in r.json()['data']], sep=chr(10))"
+```
+
+O comando lê a chave do `.env`, sem que você precise digitá-la no terminal, e lista um nome de modelo por linha. Copie o nome desejado para `LLM_MODEL_NAME` (a lista mostra os nomes com o prefixo `models/`; use o que vem depois dele, por exemplo `gemini-3.5-flash`).
+
+A lista inclui modelos que não servem para esta aplicação (imagem, áudio, *embeddings*); escolha um de geração de texto. Modelos são descontinuados com o tempo: se aparecer o erro 404, consulte a lista de novo. Veja também a [página de modelos](https://aistudio.google.com/docs/models).
+
+## 🧩 Opcional: mudar o comportamento (`LLM_INSTRUCAO`)
+
+> **Você não precisa disto para usar a aplicação.** Deixe `LLM_INSTRUCAO` vazia, ou remova a linha, e o programa faz o que se propõe: reescrever a sua mensagem em tom formal e profissional.
+
+Esta variável é para quem quer **experimentar** outros usos. Ela **substitui por completo** a instrução padrão enviada ao modelo; não é somada a ela.
+
+Instrução padrão (usada quando a variável está vazia):
+
+> Você reescreve mensagens em tom formal e profissional, em português do Brasil. Não acrescente nem remova informações e preserve o sentido original. Responda apenas com o texto reescrito, sem comentários, aspas ou explicações.
+
+Exemplo no `.env`, em uma única linha e entre aspas:
+
+```dotenv
+LLM_INSTRUCAO="Você reescreve mensagens em tom cordial e descontraído. Responda apenas com o texto reescrito."
+```
+
+Para voltar ao comportamento original, deixe a variável vazia:
+
+```dotenv
+LLM_INSTRUCAO=
+```
+
+**Atenção:** com uma instrução própria, o resultado é por sua conta. O que este README descreve (tom formal, sentido preservado, só o texto reescrito) refere-se à instrução padrão.
 
 ## Erros de configuração
 
@@ -243,7 +336,14 @@ Cada execução é registrada em `logs/app.log`: horário, modelo, duração e f
 python -m pytest
 ```
 
-Os testes rodam offline, com `requests-mock`, e não gastam requisições da API. Os cenários de erro (credencial ausente ou inválida, timeout, falha de conexão, indisponibilidade e resposta vazia, cortada ou inesperada) são **simulados** em `tests/test_erros.py`. A entrada vazia é testada em `tests/test_app.py`, também sem chamada real. A execução normal do programa, com o `.env` preenchido, é a única parte **real**, feita contra o LLM.
+Os testes rodam offline, com `requests-mock`, e não gastam requisições da API. Os cenários de erro (credencial ausente ou inválida, timeout, falha de conexão, indisponibilidade e resposta vazia, cortada ou inesperada) são **simulados** em `tests/test_erros.py`. A entrada vazia é testada em `tests/test_app.py`, também sem chamada real. O registro de execução é testado em `tests/test_registro.py`. A execução normal do programa, com o `.env` preenchido, é a única parte **real**, feita contra o LLM.
+
+## 🚧 Limites do projeto
+
+- Só reescreve o tom: não traduz, não confere fatos e não responde perguntas.
+- Uma mensagem por vez, sem histórico de conversa.
+- Uso local pelo terminal, sem interface gráfica ou web.
+- Um único LLM por execução, em API compatível com OpenAI.
 
 ## ⚠️ Limitações conhecidas
 
@@ -252,3 +352,7 @@ Os testes rodam offline, com `requests-mock`, e não gastam requisições da API
 - A saída do LLM varia entre execuções.
 - Em casos raros, a resposta pode vir cortada se o limite de tokens for apertado (ver `LLM_MAX_TOKENS`).
 - O cliente entende o formato de resposta compatível com OpenAI; a interface nativa do Ollama (`/api/chat`) não é suportada.
+
+## 🎥 Vídeo de demonstração
+
+[Assistir no YouTube](https://youtu.be/62Cnnr2ViT8)
