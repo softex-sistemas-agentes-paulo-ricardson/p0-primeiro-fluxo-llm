@@ -61,7 +61,7 @@ Issue → branch → commits pequenos com prefixos semânticos → pull request 
 - **Alternativa considerada:** gravar o pedido e a resposta completos.
 - **Justificativa:** as mensagens podem ter dados pessoais. O custo é não conseguir reproduzir um problema que dependa do texto enviado.
 
-### Quadro das decisões que cabem ao aluno (enunciado, seção 3.3)
+### Quadro das decisões
 
 | Decisão | O que foi escolhido | Justificativa |
 |---|---|---|
